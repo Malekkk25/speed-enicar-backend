@@ -346,7 +346,7 @@ public class PsychologistService {
             if (!reasons.isEmpty()) {
                 alerts.add(StudentAlertResponse.builder()
                         .studentId(studentId)
-                        .studentName(student.getUser().getFullName())
+                        .studentName(studentNameOf(student))
                         .currentRiskLevel(currentRisk)
                         .recentMoodAverage(moodAvg)
                         .alertReasons(reasons)
@@ -364,6 +364,14 @@ public class PsychologistService {
     // ═══════════════════════════════════════════════════════
     //  PRIVATE HELPERS & MAPPERS
     // ═══════════════════════════════════════════════════════
+
+    /** Nom de l'étudiant, tolérant aux profils sans compte utilisateur rattaché. */
+    private String studentNameOf(StudentProfile student) {
+        if (student == null || student.getUser() == null) {
+            return "Étudiant #" + (student != null ? student.getId() : "?");
+        }
+        return student.getUser().getFullName();
+    }
 
     private Appointment findAppointmentForPsychologist(Long userId, Long appointmentId) {
         Appointment appointment = appointmentRepo.findById(appointmentId)
@@ -400,7 +408,7 @@ public class PsychologistService {
         return AppointmentResponse.builder()
                 .id(a.getId())
                 .studentId(a.getStudent().getId())
-                .studentName(a.getStudent().getUser().getFullName())
+                .studentName(studentNameOf(a.getStudent()))
                 .studentDepartment(a.getStudent().getDepartment())
                 .psychologistId(a.getPsychologist().getId())
                 .locationType(String.valueOf(a.getLocationType()))
@@ -416,7 +424,7 @@ public class PsychologistService {
         return RecordResponse.builder()
                 .id(r.getId())
                 .studentId(r.getStudent().getId())
-                .studentName(r.getStudent().getUser().getFullName())
+                .studentName(studentNameOf(r.getStudent()))
 
                 // 👈 LES CHAMPS MANQUANTS SONT AJOUTÉS ICI 👈
                 .sessionDate(r.getSessionDate())
